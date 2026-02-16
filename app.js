@@ -18,6 +18,7 @@ let userPreferences = loadPreferences();
 let jobStatuses = JSON.parse(localStorage.getItem('jobTrackerStatus') || '{}');
 let statusUpdates = JSON.parse(localStorage.getItem('jobTrackerStatusUpdates') || '[]');
 let testChecklist = JSON.parse(localStorage.getItem('jobTrackerTestStatus') || 'Array(10).fill(false)');
+let jobTrackerLinks = JSON.parse(localStorage.getItem('jobTrackerLinks') || '{"lovable":"","github":"","deployed":""}');
 
 if (!Array.isArray(testChecklist)) testChecklist = Array(10).fill(false);
 
@@ -81,6 +82,48 @@ window.resetTestStatus = function () {
     localStorage.setItem('jobTrackerTestStatus', JSON.stringify(testChecklist));
     renderDynamicContent();
   }
+};
+
+window.validateAndSaveLink = function (key, value) {
+  const urlPattern = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([\/\w .-]*)*\/?$/;
+  const errorEl = document.getElementById(`${key}-error`);
+
+  if (value && !urlPattern.test(value)) {
+    if (errorEl) {
+      errorEl.textContent = 'Invalid URL format';
+      errorEl.style.display = 'block';
+    }
+    return;
+  }
+
+  if (errorEl) errorEl.style.display = 'none';
+  jobTrackerLinks[key] = value;
+  localStorage.setItem('jobTrackerLinks', JSON.stringify(jobTrackerLinks));
+  renderDynamicContent();
+};
+
+window.copyFinalSubmission = function () {
+  const { lovable, github, deployed } = jobTrackerLinks;
+  const text = `Job Notification Tracker — Final Submission
+
+Lovable Project:
+${lovable || 'Not provided'}
+
+GitHub Repository:
+${github || 'Not provided'}
+
+Live Deployment:
+${deployed || 'Not provided'}
+
+Core Features:
+- Intelligent match scoring
+- Daily digest simulation
+- Status tracking
+- Test checklist enforced`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('Final Submission copied to clipboard!');
+  });
 };
 
 /**
@@ -396,6 +439,7 @@ const routes = {
   '/saved': { title: 'Saved Jobs', subtitle: 'Jobs you have shortlisted.' },
   '/settings': { title: 'Settings', subtitle: 'Manage your search preferences.' },
   '/digest': { title: 'Daily Digest', subtitle: 'Your personalized job summary.' },
+  '/jt/proof': { title: 'Final Proof & Submission', subtitle: 'Verify completion and collect artifacts.' },
   '/jt/07-test': { title: 'Built-In Test Checklist', subtitle: 'Verify core features before final shipment.' },
   '/jt/08-ship': { title: 'Shipment Ready', subtitle: 'Deployment-ready verification.' }
 };
@@ -630,6 +674,72 @@ function renderPage(path) {
                 `;
       }
     }
+  } else if (path === '/jt/proof') {
+    const passedCount = testChecklist.filter(Boolean).length;
+    const linksProvided = jobTrackerLinks.lovable && jobTrackerLinks.github && jobTrackerLinks.deployed;
+    const isShipped = passedCount === 10 && linksProvided;
+
+    const steps = [
+      { name: 'Core Route Skeleton', status: true },
+      { name: 'KodNest Design System', status: true },
+      { name: '60+ Job Dataset Integration', status: true },
+      { name: 'Match Score Engine', status: userPreferences !== null },
+      { name: 'Daily Digest Engine', status: !!localStorage.getItem(getDigestKey()) },
+      { name: 'Status Tracking System', status: Object.keys(jobStatuses).length > 0 },
+      { name: 'Built-In Test Checklist', status: passedCount === 10 },
+      { name: 'Artifact Collection', status: !!linksProvided }
+    ];
+
+    workspaceContent = `
+            <div class="kn-card" style="max-width: 800px; margin: 0 auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl);">
+                    <h2 style="margin: 0;">Project 1 — Job Notification Tracker</h2>
+                    <span class="kn-status-badge ${isShipped ? 'kn-status--selected' : (passedCount > 0 ? 'kn-status--applied' : 'kn-status--neutral')}">${isShipped ? 'Shipped' : (passedCount > 0 ? 'In Progress' : 'Not Started')}</span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xl);">
+                    <section>
+                        <h3 class="kn-panel__section-title">A) Step Completion Summary</h3>
+                        <div class="kn-step-list">
+                            ${steps.map(s => `
+                                <div class="kn-step-item">
+                                    <span class="kn-step-status ${s.status ? 'is-complete' : ''}">${s.status ? '✓' : '○'}</span>
+                                    <span style="font-size: 14px; ${!s.status ? 'opacity: 0.6;' : ''}">${s.name}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+
+                    <section>
+                        <h3 class="kn-panel__section-title">B) Artifact Collection</h3>
+                        <div class="kn-mt-md">
+                            <div class="kn-filter-group kn-mb-md">
+                                <label>Lovable Project Link</label>
+                                <input type="text" class="kn-input" placeholder="https://lovable.dev/..." value="${jobTrackerLinks.lovable || ''}" onchange="validateAndSaveLink('lovable', this.value)">
+                                <div id="lovable-error" class="kn-input-error" style="display: none; color: var(--color-accent); font-size: 11px; margin-top: 4px;"></div>
+                            </div>
+                            <div class="kn-filter-group kn-mb-md">
+                                <label>GitHub Repository Link</label>
+                                <input type="text" class="kn-input" placeholder="https://github.com/..." value="${jobTrackerLinks.github || ''}" onchange="validateAndSaveLink('github', this.value)">
+                                <div id="github-error" class="kn-input-error" style="display: none; color: var(--color-accent); font-size: 11px; margin-top: 4px;"></div>
+                            </div>
+                            <div class="kn-filter-group kn-mb-md">
+                                <label>Live Deployment (Vercel/Netlify)</label>
+                                <input type="text" class="kn-input" placeholder="https://project.vercel.app" value="${jobTrackerLinks.deployed || ''}" onchange="validateAndSaveLink('deployed', this.value)">
+                                <div id="deployed-error" class="kn-input-error" style="display: none; color: var(--color-accent); font-size: 11px; margin-top: 4px;"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="kn-mt-xl" style="padding-top: var(--space-lg); border-top: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                    <button class="kn-button kn-button--secondary" onclick="copyFinalSubmission()">Copy Final Submission</button>
+                    <button class="kn-button ${isShipped ? 'kn-button--primary' : 'kn-button--secondary'}" ${!isShipped ? 'disabled style="opacity: 0.5;"' : 'onclick="navigateTo(\'/jt/08-ship\')"'}>
+                        ${isShipped ? 'Project Shipped' : 'Shipment Locked'}
+                    </button>
+                </div>
+            </div>
+        `;
   } else if (path === '/jt/07-test') {
     const passedCount = testChecklist.filter(Boolean).length;
     const testItems = [
@@ -668,18 +778,18 @@ function renderPage(path) {
                 </div>
                 
                 <div class="kn-mt-xl" style="text-align: center;">
-                    <button class="kn-button ${passedCount === 10 ? 'kn-button--primary' : 'kn-button--secondary'}" ${passedCount < 10 ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : 'onclick="navigateTo(\'/jt/08-ship\')"'}>Continue to Shipment</button>
+                    <button class="kn-button ${passedCount === 10 ? 'kn-button--primary' : 'kn-button--secondary'}" ${passedCount < 10 ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : 'onclick="navigateTo(\'/proof\')"'}>Continue to Proof</button>
                 </div>
             </div>
         `;
   } else if (path === '/jt/08-ship') {
     workspaceContent = `
-            <div class="kn-placeholder-page">
-                <span style="font-size: 4rem;">🚀</span>
-                <h1 class="kn-placeholder-page__title">Shipment Approved</h1>
-                <p class="kn-placeholder-page__subtitle">All 10 core verification tests passed. Codebase is healthy and ready.</p>
-                <div class="kn-empty-state__action">
-                    <button class="kn-button kn-button--primary" onclick="navigateTo('/dashboard')">Return to Dashboard</button>
+            <div class="kn-placeholder-page" style="min-height: 400px;">
+                <span style="font-size: 5rem;">🚀</span>
+                <h1 class="kn-placeholder-page__title">Project 1 Shipped Successfully.</h1>
+                <p class="kn-placeholder-page__subtitle" style="opacity: 0.7;">Verification protocols complete. All systems healthy. Deployment validated.</p>
+                <div class="kn-mt-xl">
+                    <button class="kn-button kn-button--secondary" onclick="navigateTo('/dashboard')">Return to Dashboard</button>
                 </div>
             </div>
         `;
@@ -867,9 +977,11 @@ function toggleSave(id) {
 window.navigateTo = function (path) {
   if (path === '/jt/08-ship') {
     const passedCount = testChecklist.filter(Boolean).length;
-    if (passedCount < 10) {
-      showToast('Shipment Locked: Pass all 10 tests first!');
-      navigateTo('/jt/07-test');
+    const linksProvided = jobTrackerLinks.lovable && jobTrackerLinks.github && jobTrackerLinks.deployed;
+
+    if (passedCount < 10 || !linksProvided) {
+      showToast('Shipment Locked: Complete Proof & Tests first!');
+      navigateTo('/jt/proof');
       return;
     }
   }

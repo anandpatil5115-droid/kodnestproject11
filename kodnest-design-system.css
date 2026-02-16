@@ -1263,12 +1263,72 @@ p {
 }
 
 /* SHIP LOCK UI */
-.kn-ship-locked {
-    text-align: center;
-    padding: var(--space-xl);
+
+/* PROOF & SUBMISSION SYSTEM */
+.kn-step-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
 }
 
-.kn-ship-locked__icon {
-    font-size: 4rem;
-    margin-bottom: var(--space-md);
+.kn-step-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) 0;
+}
+
+.kn-step-status {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(17, 17, 17, 0.1);
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: bold;
+    color: rgba(17, 17, 17, 0.3);
+}
+
+.kn-step-status.is-complete {
+    background: var(--color-success);
+    border-color: var(--color-success);
+    color: white;
+}
+
+.kn-input-error {
+    color: var(--color-accent);
+    font-size: 11px;
+    margin-top: 4px;
+    font-weight: 600;
+}
+
+.kn-status-badge {
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05rem;
+}
+
+.kn-status--neutral {
+    background: rgba(17, 17, 17, 0.05);
+    color: rgba(17, 17, 17, 0.6);
+}
+
+.kn-status--applied {
+    background: rgba(52, 152, 219, 0.1);
+    color: #2980b9;
+}
+
+.kn-status--rejected {
+    background: rgba(231, 76, 60, 0.1);
+    color: var(--color-accent);
+}
+
+.kn-status--selected {
+    background: rgba(46, 204, 113, 0.1);
+    color: var(--color-success);
 }

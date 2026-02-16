@@ -1,0 +1,106 @@
+/* ... existing styles ... */
+/* I will append the new styles correctly at the end */
+
+/* TOAST SYSTEM */
+.kn-toast-container {
+    position: fixed;
+    bottom: var(--space-xl);
+    right: var(--space-xl);
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.kn-toast {
+    background: var(--color-dark);
+    color: white;
+    padding: var(--space-md) var(--space-lg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-lg);
+    font-size: 14px;
+    font-weight: 600;
+    animation: kn-toast-in 0.3s ease-out;
+    transition: opacity 0.3s ease;
+}
+
+@keyframes kn-toast-in {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* CHECKLIST SYSTEM */
+.kn-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.kn-checklist-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-md);
+    background: rgba(0, 0, 0, 0.02);
+    border-radius: var(--border-radius);
+    transition: background 0.2s;
+}
+
+.kn-checklist-item:hover {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.kn-checklist-hint {
+    cursor: help;
+    color: var(--color-accent);
+    font-weight: bold;
+    font-size: 1.1rem;
+    opacity: 0.6;
+    margin-left: var(--space-sm);
+}
+
+/* PROOF & SUBMISSION SYSTEM */
+.kn-step-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.kn-step-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) 0;
+}
+
+.kn-step-status {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: bold;
+    color: rgba(0, 0, 0, 0.3);
+}
+
+.kn-step-status.is-complete {
+    background: var(--color-success);
+    border-color: var(--color-success);
+    color: white;
+}
+
+.kn-input-error {
+    color: var(--color-accent);
+    font-size: 11px;
+    margin-top: 4px;
+    font-weight: 600;
+}
