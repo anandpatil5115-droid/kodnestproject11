@@ -1111,3 +1111,73 @@ p {
         gap: var(--space-sm);
     }
 }
+
+/* ============================================
+   STATUS TRACKING & TOASTS
+   ============================================ */
+
+.kn-status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.kn-status--applied { background: rgba(33, 100, 243, 0.1); color: #2164f3; border: 1px solid #2164f3; }
+.kn-status--rejected { background: rgba(139, 0, 0, 0.1); color: var(--color-accent); border: 1px solid var(--color-accent); }
+.kn-status--selected { background: rgba(74, 103, 65, 0.1); color: var(--color-success); border: 1px solid var(--color-success); }
+.kn-status--neutral { background: rgba(17, 17, 17, 0.05); color: var(--color-text-primary); border: 1px solid rgba(17, 17, 17, 0.1); }
+
+.kn-status-btn-group {
+    display: flex;
+    gap: 4px;
+    margin-top: 12px;
+}
+
+.kn-status-btn {
+    background: transparent;
+    border: 1px solid rgba(17, 17, 17, 0.1);
+    color: var(--color-text-primary);
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+}
+
+.kn-status-btn:hover { background: rgba(17, 17, 17, 0.05); }
+.kn-status-btn--active[data-status="applied"] { background: #2164f3; color: white; border-color: #2164f3; }
+.kn-status-btn--active[data-status="rejected"] { background: var(--color-accent); color: white; border-color: var(--color-accent); }
+.kn-status-btn--active[data-status="selected"] { background: var(--color-success); color: white; border-color: var(--color-success); }
+
+/* Toast Notifications */
+.kn-toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.kn-toast {
+    background: #111111;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    animation: kn-toast-in 0.3s ease-out forwards;
+}
+
+@keyframes kn-toast-in {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+

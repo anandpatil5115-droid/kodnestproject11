@@ -9,16 +9,62 @@ let currentFilters = {
   mode: '',
   experience: '',
   source: '',
+  status: '', // Added status filter
   sort: 'latest',
   showOnlyMatches: false
 };
 
 let userPreferences = loadPreferences();
+let jobStatuses = JSON.parse(localStorage.getItem('jobTrackerStatus') || '{}');
+let statusUpdates = JSON.parse(localStorage.getItem('jobTrackerStatusUpdates') || '[]');
 
 function loadPreferences() {
   const saved = localStorage.getItem('jobTrackerPreferences');
   return saved ? JSON.parse(saved) : null;
 }
+
+/**
+ * Helpers
+ */
+function showToast(message) {
+  const container = document.getElementById('toastContainer');
+  if (!container) {
+    const fresh = document.createElement('div');
+    fresh.id = 'toastContainer';
+    fresh.className = 'kn-toast-container';
+    document.body.appendChild(fresh);
+  }
+
+  const toast = document.createElement('div');
+  toast.className = 'kn-toast';
+  toast.textContent = message;
+  document.getElementById('toastContainer').appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+window.updateJobStatus = function (jobId, status) {
+  jobStatuses[jobId] = status;
+  localStorage.setItem('jobTrackerStatus', JSON.stringify(jobStatuses));
+
+  const job = JOB_DATA.find(j => j.id === parseInt(jobId));
+  statusUpdates.unshift({
+    title: job.title,
+    company: job.company,
+    status: status,
+    date: new Date().toISOString()
+  });
+
+  // Keep only last 20 updates
+  if (statusUpdates.length > 20) statusUpdates.pop();
+  localStorage.setItem('jobTrackerStatusUpdates', JSON.stringify(statusUpdates));
+
+  showToast(`Status updated: ${status.charAt(0).toUpperCase() + status.slice(1).replace('-', ' ')}`);
+  renderDynamicContent();
+};
 
 /**
  * Match Score Engine
@@ -86,18 +132,28 @@ function calculateMatchScore(job) {
  * Filter and Sort Jobs
  */
 function getProcessedJobs() {
+  const savedIds = JSON.parse(localStorage.getItem('savedJobs') || '[]');
+
   let filtered = JOB_DATA.filter(job => {
-    // Basic Filters (AND behavior)
-    const matchesKeyword = !currentFilters.keyword ||
-      job.title.toLowerCase().includes(currentFilters.keyword.toLowerCase()) ||
-      job.company.toLowerCase().includes(currentFilters.keyword.toLowerCase());
+    let pass = true;
 
-    const matchesLocation = !currentFilters.location || job.location === currentFilters.location;
-    const matchesMode = !currentFilters.mode || job.mode === currentFilters.mode;
-    const matchesExperience = !currentFilters.experience || job.experience === currentFilters.experience;
-    const matchesSource = !currentFilters.source || job.source === currentFilters.source;
+    // Search Keywords
+    if (currentFilters.keyword) {
+      const q = currentFilters.keyword.toLowerCase();
+      if (!job.title.toLowerCase().includes(q) && !job.company.toLowerCase().includes(q)) pass = false;
+    }
 
-    let pass = matchesKeyword && matchesLocation && matchesMode && matchesExperience && matchesSource;
+    // Dropdown Filters
+    if (pass && currentFilters.location && job.location !== currentFilters.location) pass = false;
+    if (pass && currentFilters.mode && job.mode !== currentFilters.mode) pass = false;
+    if (pass && currentFilters.experience && job.experience !== currentFilters.experience) pass = false;
+    if (pass && currentFilters.source && job.source !== currentFilters.source) pass = false;
+
+    // Status Filter (New)
+    if (pass && currentFilters.status) {
+      const status = jobStatuses[job.id] || 'not-applied';
+      if (status !== currentFilters.status) pass = false;
+    }
 
     // Threshold Filter
     if (pass && currentFilters.showOnlyMatches && userPreferences) {
@@ -211,17 +267,21 @@ function createEmailDraft() {
 function createJobCard(job, isSaved) {
   const sourceClass = `kn-source-badge--${job.source.toLowerCase()}`;
   const savedText = isSaved ? 'Unsave' : 'Save';
-  const savedClass = isSaved ? 'kn-button--secondary' : 'kn-button--secondary';
 
   const score = calculateMatchScore(job);
   const scoreLabel = userPreferences ? `${score}% Match` : '—';
   const scoreClass = getScoreClass(score);
+
+  const status = jobStatuses[job.id] || 'not-applied';
+  const statusLabels = { 'not-applied': 'Not Applied', 'applied': 'Applied', 'rejected': 'Rejected', 'selected': 'Selected' };
+  const statusClass = `kn-status--${status === 'not-applied' ? 'neutral' : status}`;
 
   return `
         <div class="kn-job-card" data-id="${job.id}">
             <div class="kn-job-card__main">
                 <div class="kn-job-card__title">
                     ${job.title}
+                    <span class="kn-status-badge ${statusClass}" style="margin-left: 8px;">${statusLabels[status]}</span>
                     ${userPreferences ? `<span class="kn-score-badge ${scoreClass}">${scoreLabel}</span>` : ''}
                 </div>
                 <div class="kn-job-card__company">${job.company}</div>
@@ -232,10 +292,17 @@ function createJobCard(job, isSaved) {
                     <span class="kn-source-badge ${sourceClass}">${job.source}</span>
                     <span class="kn-job-card__meta-item">${job.postedDaysAgo === 0 ? 'Just now' : job.postedDaysAgo + ' days ago'}</span>
                 </div>
+                
+                <div class="kn-status-btn-group">
+                    <button class="kn-status-btn ${status === 'applied' ? 'kn-status-btn--active' : ''}" data-status="applied" onclick="updateJobStatus(${job.id}, 'applied')">Applied</button>
+                    <button class="kn-status-btn ${status === 'rejected' ? 'kn-status-btn--active' : ''}" data-status="rejected" onclick="updateJobStatus(${job.id}, 'rejected')">Rejected</button>
+                    <button class="kn-status-btn ${status === 'selected' ? 'kn-status-btn--active' : ''}" data-status="selected" onclick="updateJobStatus(${job.id}, 'selected')">Selected</button>
+                    ${status !== 'not-applied' ? `<button class="kn-status-btn" onclick="updateJobStatus(${job.id}, 'not-applied')">Clear</button>` : ''}
+                </div>
             </div>
             <div class="kn-job-card__actions">
                 <button class="kn-button kn-button--primary kn-button--small action-view">View</button>
-                <button class="kn-button ${savedClass} kn-button--small action-save">${savedText}</button>
+                <button class="kn-button kn-button--secondary kn-button--small action-save">${savedText}</button>
                 <a href="${job.applyUrl}" target="_blank" class="kn-button kn-button--secondary kn-button--small">Apply</a>
             </div>
         </div>
@@ -265,6 +332,16 @@ function createFilterBar() {
                 <input type="text" class="kn-input filter-keyword" placeholder="Role or company..." value="${currentFilters.keyword}">
             </div>
             <div class="kn-filter-group">
+                <label>Status</label>
+                <select class="kn-input filter-status">
+                    <option value="">All Status</option>
+                    <option value="not-applied" ${currentFilters.status === 'not-applied' ? 'selected' : ''}>Not Applied</option>
+                    <option value="applied" ${currentFilters.status === 'applied' ? 'selected' : ''}>Applied</option>
+                    <option value="rejected" ${currentFilters.status === 'rejected' ? 'selected' : ''}>Rejected</option>
+                    <option value="selected" ${currentFilters.status === 'selected' ? 'selected' : ''}>Selected</option>
+                </select>
+            </div>
+            <div class="kn-filter-group">
                 <label>Location</label>
                 <select class="kn-input filter-location">
                     <option value="">All Locations</option>
@@ -278,21 +355,7 @@ function createFilterBar() {
                     ${modes.map(m => `<option value="${m}" ${currentFilters.mode === m ? 'selected' : ''}>${m}</option>`).join('')}
                 </select>
             </div>
-            <div class="kn-filter-group">
-                <label>Experience</label>
-                <select class="kn-input filter-experience">
-                    <option value="">All Experience</option>
-                    ${exps.map(e => `<option value="${e}" ${currentFilters.experience === e ? 'selected' : ''}>${e}</option>`).join('')}
-                </select>
-            </div>
-            <div class="kn-filter-group">
-                <label>Source</label>
-                <select class="kn-input filter-source">
-                    <option value="">All Sources</option>
-                    ${sources.map(s => `<option value="${s}" ${currentFilters.source === s ? 'selected' : ''}>${s}</option>`).join('')}
-                </select>
-            </div>
-            <div class="kn-filter-group">
+            <div class="kn-filter-group" style="flex: 1;">
                 <label>Sort</label>
                 <select class="kn-input filter-sort">
                     <option value="latest" ${currentFilters.sort === 'latest' ? 'selected' : ''}>Latest</option>
@@ -483,6 +546,8 @@ function renderPage(path) {
             `;
     } else {
       const digest = generateDailyDigest();
+      const statusUpdates = JSON.parse(localStorage.getItem('jobTrackerStatusUpdates') || '[]');
+
       if (!digest) {
         workspaceContent = `
                     <div class="kn-card kn-digest-sim-box">
@@ -539,6 +604,26 @@ function renderPage(path) {
                             <button class="kn-button kn-button--primary" onclick="copyDigestToClipboard()">Copy Digest To Clipboard</button>
                             <button class="kn-button kn-button--secondary" onclick="createEmailDraft()">Create Email Draft</button>
                         </div>
+                        
+                        ${statusUpdates.length > 0 ? `
+                            <div class="kn-card kn-mt-xl" style="max-width: 600px; margin-left: auto; margin-right: auto; width: 100%;">
+                                <h3 class="kn-card__title">Recent Status Updates</h3>
+                                <div class="kn-digest-items" style="padding: 0;">
+                                    ${statusUpdates.slice(0, 5).map(u => `
+                                        <div class="kn-digest-item" style="padding: 12px 0;">
+                                            <div style="flex: 1;">
+                                                <div style="font-weight: 600;">${u.title}</div>
+                                                <div style="font-size: 13px; opacity: 0.7;">${u.company}</div>
+                                            </div>
+                                            <div style="text-align: right;">
+                                                <span class="kn-status-badge kn-status--${u.status === 'not-applied' ? 'neutral' : u.status}">${u.status.charAt(0).toUpperCase() + u.status.slice(1).replace('-', ' ')}</span>
+                                                <div style="font-size: 11px; opacity: 0.5; margin-top: 4px;">${new Date(u.date).toLocaleDateString()}</div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
                     </div>
                 `;
       }
@@ -636,6 +721,10 @@ function setupEventListeners() {
     }
     if (target.classList.contains('filter-sort')) {
       currentFilters.sort = target.value;
+      renderDynamicContent();
+    }
+    if (target.classList.contains('filter-status')) {
+      currentFilters.status = target.value;
       renderDynamicContent();
     }
     if (target.classList.contains('filter-toggle-matches')) {
