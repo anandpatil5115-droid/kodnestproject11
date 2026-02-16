@@ -17,6 +17,9 @@ let currentFilters = {
 let userPreferences = loadPreferences();
 let jobStatuses = JSON.parse(localStorage.getItem('jobTrackerStatus') || '{}');
 let statusUpdates = JSON.parse(localStorage.getItem('jobTrackerStatusUpdates') || '[]');
+let testChecklist = JSON.parse(localStorage.getItem('jobTrackerTestStatus') || 'Array(10).fill(false)');
+
+if (!Array.isArray(testChecklist)) testChecklist = Array(10).fill(false);
 
 function loadPreferences() {
   const saved = localStorage.getItem('jobTrackerPreferences');
@@ -64,6 +67,20 @@ window.updateJobStatus = function (jobId, status) {
 
   showToast(`Status updated: ${status.charAt(0).toUpperCase() + status.slice(1).replace('-', ' ')}`);
   renderDynamicContent();
+};
+
+window.toggleTestItem = function (index) {
+  testChecklist[index] = !testChecklist[index];
+  localStorage.setItem('jobTrackerTestStatus', JSON.stringify(testChecklist));
+  renderDynamicContent();
+};
+
+window.resetTestStatus = function () {
+  if (confirm('Are you sure you want to reset all test statuses?')) {
+    testChecklist = Array(10).fill(false);
+    localStorage.setItem('jobTrackerTestStatus', JSON.stringify(testChecklist));
+    renderDynamicContent();
+  }
 };
 
 /**
@@ -322,8 +339,6 @@ function getScoreClass(score) {
 function createFilterBar() {
   const locations = [...new Set(JOB_DATA.map(j => j.location))].sort();
   const modes = [...new Set(JOB_DATA.map(j => j.mode))];
-  const exps = ['Fresher', '0-1', '1-3', '3-5'];
-  const sources = ['LinkedIn', 'Naukri', 'Indeed'];
 
   return `
         <div class="kn-filter-bar">
@@ -377,27 +392,15 @@ function createFilterBar() {
  * Route handlers
  */
 const routes = {
-  '/': { isLanding: true },
   '/dashboard': { title: 'Job Dashboard', subtitle: 'Precision-matched jobs for your profile.' },
   '/saved': { title: 'Saved Jobs', subtitle: 'Jobs you have shortlisted.' },
   '/settings': { title: 'Settings', subtitle: 'Manage your search preferences.' },
   '/digest': { title: 'Daily Digest', subtitle: 'Your personalized job summary.' },
-  '/proof': { title: 'Proof of Work', subtitle: 'Project verification assets.' }
+  '/jt/07-test': { title: 'Built-In Test Checklist', subtitle: 'Verify core features before final shipment.' },
+  '/jt/08-ship': { title: 'Shipment Ready', subtitle: 'Deployment-ready verification.' }
 };
 
 function renderPage(path) {
-  if (path === '/') {
-    return `
-            <div class="kn-placeholder-page">
-                <h1 class="kn-placeholder-page__title">Stop Missing The Right Jobs.</h1>
-                <p class="kn-placeholder-page__subtitle">Precision-matched job discovery delivered daily at 9AM.</p>
-                <div class="kn-empty-state__action">
-                    <a href="#/dashboard" class="kn-button kn-button--primary">Start Tracking</a>
-                </div>
-            </div>
-        `;
-  }
-
   const data = routes[path];
   let workspaceContent = '';
 
@@ -546,7 +549,6 @@ function renderPage(path) {
             `;
     } else {
       const digest = generateDailyDigest();
-      const statusUpdates = JSON.parse(localStorage.getItem('jobTrackerStatusUpdates') || '[]');
 
       if (!digest) {
         workspaceContent = `
@@ -628,20 +630,65 @@ function renderPage(path) {
                 `;
       }
     }
-  }
-  else {
+  } else if (path === '/jt/07-test') {
+    const passedCount = testChecklist.filter(Boolean).length;
+    const testItems = [
+      { label: 'Preferences persist after refresh', hint: 'Set preferences, refresh, check if they load.' },
+      { label: 'Match score calculates correctly', hint: 'Compare job details vs your preferences.' },
+      { label: '"Show only matches" toggle works', hint: 'Toggle it and check if low matches hide.' },
+      { label: 'Save job persists after refresh', hint: 'Save a job, refresh, check the Saved tab.' },
+      { label: 'Apply opens in new tab', hint: 'Click Apply and verify target="_blank".' },
+      { label: 'Status update persists after refresh', hint: 'Change status, refresh, check badge color.' },
+      { label: 'Status filter works correctly', hint: 'Filter by status and confirm results.' },
+      { label: 'Digest generates top 10 by score', hint: 'Verify ranking order on Digest page.' },
+      { label: 'Digest persists for the day', hint: 'Generate digest, refresh, check if it reloads.' },
+      { label: 'No console errors on main pages', hint: 'Open dev tools and check for any красные ошибки.' }
+    ];
+
     workspaceContent = `
-            <div class="kn-empty-state">
-                <p class="kn-empty-state__title">Coming Soon</p>
-                <p>Features for ${data.title.toLowerCase()} are in development.</p>
+            <div class="kn-card" style="max-width: 700px; margin: 0 auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: var(--space-md); margin-bottom: var(--space-lg);">
+                    <div>
+                        <h2 style="margin: 0;">Tests Passed: ${passedCount} / 10</h2>
+                        ${passedCount < 10 ? `<p style="color: var(--color-accent); font-weight: 600; margin: 4px 0 0 0;">⚠️ Resolve all issues before shipping.</p>` : `<p style="color: var(--color-success); font-weight: 600; margin: 4px 0 0 0;">✅ Project ready for shipment!</p>`}
+                    </div>
+                    <button class="kn-button kn-button--secondary kn-button--small" onclick="resetTestStatus()">Reset Test Status</button>
+                </div>
+
+                <div class="kn-checklist">
+                    ${testItems.map((item, i) => `
+                        <div class="kn-checklist-item">
+                            <label class="kn-checkbox">
+                                <input type="checkbox" ${testChecklist[i] ? 'checked' : ''} onchange="toggleTestItem(${i})">
+                                <span class="kn-checkbox__label" style="font-weight: 600;">${item.label}</span>
+                            </label>
+                            <span class="kn-checklist-hint" title="${item.hint}">ⓘ</span>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="kn-mt-xl" style="text-align: center;">
+                    <button class="kn-button ${passedCount === 10 ? 'kn-button--primary' : 'kn-button--secondary'}" ${passedCount < 10 ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : 'onclick="navigateTo(\'/jt/08-ship\')"'}>Continue to Shipment</button>
+                </div>
+            </div>
+        `;
+  } else if (path === '/jt/08-ship') {
+    workspaceContent = `
+            <div class="kn-placeholder-page">
+                <span style="font-size: 4rem;">🚀</span>
+                <h1 class="kn-placeholder-page__title">Shipment Approved</h1>
+                <p class="kn-placeholder-page__subtitle">All 10 core verification tests passed. Codebase is healthy and ready.</p>
+                <div class="kn-empty-state__action">
+                    <button class="kn-button kn-button--primary" onclick="navigateTo('/dashboard')">Return to Dashboard</button>
+                </div>
             </div>
         `;
   }
 
   return `
         <header class="kn-context-header">
-            <h1 class="kn-context-header__title">${data.title}</h1>
-            <p class="kn-context-header__subtitle">${data.subtitle}</p>
+            <h1 class="kn-context-header__title">${data ? data.title : 'Page Not Found'}</h1>
+            <p class="kn-context-header__subtitle">${data ? data.subtitle : ''}</p>
         </header>
         <div class="kn-main-container">
             <main class="kn-workspace">${workspaceContent}</main>
@@ -653,7 +700,7 @@ function renderPage(path) {
                 <div class="kn-panel__section">
                     <h3 class="kn-panel__section-title">Next Step</h3>
                     <div class="kn-prompt-box">
-                        <pre class="kn-prompt-box__content">Implement matching scoring logic</pre>
+                        <pre class="kn-prompt-box__content">Complete final checklist</pre>
                     </div>
                 </div>
             </aside>
@@ -679,22 +726,21 @@ function setupEventListeners() {
     if (target.classList.contains('action-save')) {
       const id = parseInt(target.closest('.kn-job-card').dataset.id);
       toggleSave(id);
-      renderDynamicContent(); // Re-render current page
+      renderDynamicContent();
     }
 
     // Close Modal
     if (target.id === 'closeModal' || target.id === 'jobModal') {
-      document.getElementById('jobModal').classList.remove('kn-modal--open');
+      const modal = document.getElementById('jobModal');
+      if (modal) modal.classList.remove('kn-modal--open');
     }
   });
 
-  // Filtering
   document.addEventListener('input', e => {
     if (e.target.classList.contains('filter-keyword')) {
       currentFilters.keyword = e.target.value;
       renderDynamicContent();
     }
-    // Settings: Range slider value display
     if (e.target.name === 'minMatchScore') {
       const display = document.getElementById('thresholdValue');
       if (display) display.textContent = `${e.target.value}%`;
@@ -711,14 +757,6 @@ function setupEventListeners() {
       currentFilters.mode = target.value;
       renderDynamicContent();
     }
-    if (target.classList.contains('filter-experience')) {
-      currentFilters.experience = target.value;
-      renderDynamicContent();
-    }
-    if (target.classList.contains('filter-source')) {
-      currentFilters.source = target.value;
-      renderDynamicContent();
-    }
     if (target.classList.contains('filter-sort')) {
       currentFilters.sort = target.value;
       renderDynamicContent();
@@ -733,7 +771,6 @@ function setupEventListeners() {
     }
   });
 
-  // Settings Form Submission
   document.addEventListener('submit', e => {
     if (e.target.id === 'preferencesForm') {
       e.preventDefault();
@@ -774,6 +811,7 @@ window.resetFilters = function () {
     mode: '',
     experience: '',
     source: '',
+    status: '',
     sort: 'latest',
     showOnlyMatches: false
   };
@@ -782,21 +820,21 @@ window.resetFilters = function () {
 
 window.triggerDigestGeneration = function () {
   const result = generateDailyDigest();
-  if (result) {
-    renderDynamicContent();
-  }
+  if (result) renderDynamicContent();
 };
 
 function renderDynamicContent() {
   const path = getCurrentRoute();
-  if (path === '/dashboard' || path === '/saved') {
-    document.getElementById('appContent').innerHTML = renderPage(path);
+  const appContent = document.getElementById('appContent');
+  if (appContent) {
+    appContent.innerHTML = renderPage(path);
   }
 }
 
 function showModal(job) {
   const modal = document.getElementById('jobModal');
   const body = document.getElementById('modalBody');
+  if (!modal || !body) return;
 
   body.innerHTML = `
         <h2 class="kn-card__title">${job.title}</h2>
@@ -810,7 +848,6 @@ function showModal(job) {
             <a href="${job.applyUrl}" target="_blank" class="kn-button kn-button--primary">Apply Now</a>
         </div>
     `;
-
   modal.classList.add('kn-modal--open');
 }
 
@@ -827,13 +864,18 @@ function toggleSave(id) {
 /**
  * Navigation Core
  */
-function navigateTo(path) {
-  const appContent = document.getElementById('appContent');
-  appContent.innerHTML = renderPage(path);
-  updateActiveNavLink(path);
-  closeMobileMenu();
-  window.scrollTo(0, 0);
-}
+window.navigateTo = function (path) {
+  if (path === '/jt/08-ship') {
+    const passedCount = testChecklist.filter(Boolean).length;
+    if (passedCount < 10) {
+      showToast('Shipment Locked: Pass all 10 tests first!');
+      navigateTo('/jt/07-test');
+      return;
+    }
+  }
+  history.pushState(null, '', '#' + path);
+  handleRouteChange();
+};
 
 function updateActiveNavLink(currentPath) {
   document.querySelectorAll('.kn-app-nav__link').forEach(link => {
@@ -841,10 +883,10 @@ function updateActiveNavLink(currentPath) {
   });
 }
 
-function toggleMobileMenu() {
-  document.getElementById('navLinks').classList.toggle('kn-app-nav__links--open');
-  document.getElementById('hamburger').classList.toggle('kn-app-nav__hamburger--active');
-}
+window.toggleMobileMenu = function () {
+  document.getElementById('navLinks')?.classList.toggle('kn-app-nav__links--open');
+  document.getElementById('hamburger')?.classList.toggle('kn-app-nav__hamburger--active');
+};
 
 function closeMobileMenu() {
   document.getElementById('navLinks')?.classList.remove('kn-app-nav__links--open');
@@ -853,19 +895,23 @@ function closeMobileMenu() {
 
 function getCurrentRoute() {
   const hash = window.location.hash;
-  return hash ? hash.substring(1) : '/';
+  return hash ? hash.substring(1) : '/dashboard';
 }
 
 function handleRouteChange() {
-  navigateTo(getCurrentRoute());
+  const path = getCurrentRoute();
+  renderDynamicContent();
+  updateActiveNavLink(path);
+  closeMobileMenu();
+  window.scrollTo(0, 0);
 }
 
 function init() {
   window.addEventListener('hashchange', handleRouteChange);
-  document.getElementById('hamburger')?.addEventListener('click', toggleMobileMenu);
+  const hamburger = document.getElementById('hamburger');
+  if (hamburger) hamburger.addEventListener('click', toggleMobileMenu);
   setupEventListeners();
   handleRouteChange();
 }
 
-document.addEventListener('DOMContentLoaded', init);
-if (document.readyState !== 'loading') init();
+init();

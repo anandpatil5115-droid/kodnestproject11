@@ -996,6 +996,7 @@ p {
         align-items: stretch;
     }
 }
+
 /* ============================================
    DAILY DIGEST (EMAIL STYLE)
    ============================================ */
@@ -1101,10 +1102,12 @@ p {
     gap: var(--space-sm);
     margin-bottom: var(--space-md);
 }
+
 @media (max-width: 600px) {
     .kn-digest-actions {
         flex-direction: column;
     }
+
     .kn-digest-item {
         flex-direction: column;
         align-items: flex-start;
@@ -1125,10 +1128,29 @@ p {
     text-transform: uppercase;
 }
 
-.kn-status--applied { background: rgba(33, 100, 243, 0.1); color: #2164f3; border: 1px solid #2164f3; }
-.kn-status--rejected { background: rgba(139, 0, 0, 0.1); color: var(--color-accent); border: 1px solid var(--color-accent); }
-.kn-status--selected { background: rgba(74, 103, 65, 0.1); color: var(--color-success); border: 1px solid var(--color-success); }
-.kn-status--neutral { background: rgba(17, 17, 17, 0.05); color: var(--color-text-primary); border: 1px solid rgba(17, 17, 17, 0.1); }
+.kn-status--applied {
+    background: rgba(33, 100, 243, 0.1);
+    color: #2164f3;
+    border: 1px solid #2164f3;
+}
+
+.kn-status--rejected {
+    background: rgba(139, 0, 0, 0.1);
+    color: var(--color-accent);
+    border: 1px solid var(--color-accent);
+}
+
+.kn-status--selected {
+    background: rgba(74, 103, 65, 0.1);
+    color: var(--color-success);
+    border: 1px solid var(--color-success);
+}
+
+.kn-status--neutral {
+    background: rgba(17, 17, 17, 0.05);
+    color: var(--color-text-primary);
+    border: 1px solid rgba(17, 17, 17, 0.1);
+}
 
 .kn-status-btn-group {
     display: flex;
@@ -1149,35 +1171,104 @@ p {
     transition: all 0.2s ease;
 }
 
-.kn-status-btn:hover { background: rgba(17, 17, 17, 0.05); }
-.kn-status-btn--active[data-status="applied"] { background: #2164f3; color: white; border-color: #2164f3; }
-.kn-status-btn--active[data-status="rejected"] { background: var(--color-accent); color: white; border-color: var(--color-accent); }
-.kn-status-btn--active[data-status="selected"] { background: var(--color-success); color: white; border-color: var(--color-success); }
+.kn-status-btn:hover {
+    background: rgba(17, 17, 17, 0.05);
+}
 
-/* Toast Notifications */
+.kn-status-btn--active[data-status="applied"] {
+    background: #2164f3;
+    color: white;
+    border-color: #2164f3;
+}
+
+.kn-status-btn--active[data-status="rejected"] {
+    background: var(--color-accent);
+    color: white;
+    border-color: var(--color-accent);
+}
+
+.kn-status-btn--active[data-status="selected"] {
+    background: var(--color-success);
+    color: white;
+    border-color: var(--color-success);
+}
+
+/* TOAST SYSTEM */
 .kn-toast-container {
     position: fixed;
-    bottom: 24px;
-    right: 24px;
-    z-index: 2000;
+    bottom: var(--space-xl);
+    right: var(--space-xl);
+    z-index: 10000;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-sm);
 }
 
 .kn-toast {
-    background: #111111;
+    background: var(--color-dark);
     color: white;
-    padding: 12px 24px;
-    border-radius: 4px;
+    padding: var(--space-md) var(--space-lg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-lg);
     font-size: 14px;
-    font-weight: 500;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    animation: kn-toast-in 0.3s ease-out forwards;
+    font-weight: 600;
+    animation: kn-toast-in 0.3s ease-out;
+    transition: opacity 0.3s ease;
 }
 
 @keyframes kn-toast-in {
-    from { transform: translateX(100%); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
 }
 
+/* CHECKLIST SYSTEM */
+.kn-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.kn-checklist-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-md);
+    background: rgba(0, 0, 0, 0.02);
+    border-radius: var(--border-radius);
+    transition: background 0.2s;
+}
+
+.kn-checklist-item:hover {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.kn-checklist-hint {
+    cursor: help;
+    color: var(--color-accent);
+    font-weight: bold;
+    font-size: 1.1rem;
+    opacity: 0.6;
+    margin-left: var(--space-sm);
+}
+
+.kn-checklist-hint:hover {
+    opacity: 1;
+}
+
+/* SHIP LOCK UI */
+.kn-ship-locked {
+    text-align: center;
+    padding: var(--space-xl);
+}
+
+.kn-ship-locked__icon {
+    font-size: 4rem;
+    margin-bottom: var(--space-md);
+}
