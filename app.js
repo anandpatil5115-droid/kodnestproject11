@@ -9,14 +9,85 @@ let currentFilters = {
   mode: '',
   experience: '',
   source: '',
-  sort: 'latest'
+  sort: 'latest',
+  showOnlyMatches: false
 };
+
+let userPreferences = loadPreferences();
+
+function loadPreferences() {
+  const saved = localStorage.getItem('jobTrackerPreferences');
+  return saved ? JSON.parse(saved) : null;
+}
+
+/**
+ * Match Score Engine
+ */
+function calculateMatchScore(job) {
+  if (!userPreferences) return 0;
+
+  let score = 0;
+  const prefs = userPreferences;
+
+  // 1) Role Keywords (+25 Title, +15 Description)
+  if (prefs.roleKeywords) {
+    const keywords = prefs.roleKeywords.split(',').map(k => k.trim().toLowerCase()).filter(k => k);
+    const title = job.title.toLowerCase();
+    const desc = job.description.toLowerCase();
+
+    const titleMatch = keywords.some(k => title.includes(k));
+    const descMatch = keywords.some(k => desc.includes(k));
+
+    if (titleMatch) score += 25;
+    if (descMatch) score += 15;
+  }
+
+  // 2) Location (+15)
+  if (prefs.preferredLocations && prefs.preferredLocations.length > 0) {
+    if (prefs.preferredLocations.includes(job.location)) {
+      score += 15;
+    }
+  }
+
+  // 3) Mode (+10)
+  if (prefs.preferredMode && prefs.preferredMode.length > 0) {
+    if (prefs.preferredMode.includes(job.mode)) {
+      score += 10;
+    }
+  }
+
+  // 4) Experience (+10)
+  if (prefs.experienceLevel && job.experience === prefs.experienceLevel) {
+    score += 10;
+  }
+
+  // 5) Skills (+15 any match)
+  if (prefs.skills && job.skills) {
+    const userSkills = prefs.skills.split(',').map(s => s.trim().toLowerCase()).filter(s => s);
+    const jobSkills = job.skills.map(s => s.toLowerCase());
+    const hasOverlap = userSkills.some(s => jobSkills.includes(s));
+    if (hasOverlap) score += 15;
+  }
+
+  // 6) Recency (+5)
+  if (job.postedDaysAgo <= 2) {
+    score += 5;
+  }
+
+  // 7) Source (+5)
+  if (job.source === 'LinkedIn') {
+    score += 5;
+  }
+
+  return Math.min(score, 100);
+}
 
 /**
  * Filter and Sort Jobs
  */
 function getProcessedJobs() {
   let filtered = JOB_DATA.filter(job => {
+    // Basic Filters (AND behavior)
     const matchesKeyword = !currentFilters.keyword ||
       job.title.toLowerCase().includes(currentFilters.keyword.toLowerCase()) ||
       job.company.toLowerCase().includes(currentFilters.keyword.toLowerCase());
@@ -26,17 +97,42 @@ function getProcessedJobs() {
     const matchesExperience = !currentFilters.experience || job.experience === currentFilters.experience;
     const matchesSource = !currentFilters.source || job.source === currentFilters.source;
 
-    return matchesKeyword && matchesLocation && matchesMode && matchesExperience && matchesSource;
+    let pass = matchesKeyword && matchesLocation && matchesMode && matchesExperience && matchesSource;
+
+    // Threshold Filter
+    if (pass && currentFilters.showOnlyMatches && userPreferences) {
+      const score = calculateMatchScore(job);
+      if (score < (userPreferences.minMatchScore || 40)) {
+        pass = false;
+      }
+    }
+
+    return pass;
   });
 
+  // Sorting
   if (currentFilters.sort === 'latest') {
     filtered.sort((a, b) => a.postedDaysAgo - b.postedDaysAgo);
+  } else if (currentFilters.sort === 'match-score' && userPreferences) {
+    filtered.sort((a, b) => calculateMatchScore(b) - calculateMatchScore(a));
   } else if (currentFilters.sort === 'salary-high') {
-    // Simple heuristic for salary sorting (would need better parsing for real use)
-    filtered.sort((a, b) => b.id - a.id);
+    filtered.sort((a, b) => extractSalaryValue(b.salaryRange) - extractSalaryValue(a.salaryRange));
   }
 
   return filtered;
+}
+
+/**
+ * Simple Salary Extractor for Sorting
+ */
+function extractSalaryValue(range) {
+  // Handle "3–5 LPA" or "₹15k–₹40k/month"
+  if (range.includes('month')) {
+    const matches = range.match(/₹?(\d+)k/);
+    return matches ? parseInt(matches[1]) * 1.2 : 0; // Heuristic for monthly vs yearly
+  }
+  const matches = range.match(/(\d+)/);
+  return matches ? parseInt(matches[1]) * 100 : 0;
 }
 
 /**
@@ -47,10 +143,17 @@ function createJobCard(job, isSaved) {
   const savedText = isSaved ? 'Unsave' : 'Save';
   const savedClass = isSaved ? 'kn-button--secondary' : 'kn-button--secondary';
 
+  const score = calculateMatchScore(job);
+  const scoreLabel = userPreferences ? `${score}% Match` : '—';
+  const scoreClass = getScoreClass(score);
+
   return `
         <div class="kn-job-card" data-id="${job.id}">
             <div class="kn-job-card__main">
-                <div class="kn-job-card__title">${job.title}</div>
+                <div class="kn-job-card__title">
+                    ${job.title}
+                    ${userPreferences ? `<span class="kn-score-badge ${scoreClass}">${scoreLabel}</span>` : ''}
+                </div>
                 <div class="kn-job-card__company">${job.company}</div>
                 <div class="kn-job-card__meta">
                     <span class="kn-job-card__meta-item">📍 ${job.location} (${job.mode})</span>
@@ -67,6 +170,13 @@ function createJobCard(job, isSaved) {
             </div>
         </div>
     `;
+}
+
+function getScoreClass(score) {
+  if (score >= 80) return 'kn-score--high';
+  if (score >= 60) return 'kn-score--medium';
+  if (score >= 40) return 'kn-score--neutral';
+  return 'kn-score--low';
 }
 
 /**
@@ -116,8 +226,15 @@ function createFilterBar() {
                 <label>Sort</label>
                 <select class="kn-input filter-sort">
                     <option value="latest" ${currentFilters.sort === 'latest' ? 'selected' : ''}>Latest</option>
-                    <option value="salary-high" ${currentFilters.sort === 'salary-high' ? 'selected' : ''}>Featured</option>
+                    ${userPreferences ? `<option value="match-score" ${currentFilters.sort === 'match-score' ? 'selected' : ''}>Match Score</option>` : ''}
+                    <option value="salary-high" ${currentFilters.sort === 'salary-high' ? 'selected' : ''}>Salary</option>
                 </select>
+            </div>
+            <div class="kn-filter-group" style="min-width: 200px; display: flex; align-items: center; justify-content: flex-end;">
+                <label class="kn-checkbox" style="margin-bottom: 0;">
+                    <input type="checkbox" class="kn-checkbox__input filter-toggle-matches" ${currentFilters.showOnlyMatches ? 'checked' : ''}>
+                    <span class="kn-checkbox__label" style="font-size: 13px; font-weight: 600;">Only High Matches</span>
+                </label>
             </div>
         </div>
     `;
@@ -156,12 +273,28 @@ function renderPage(path) {
     const savedIds = JSON.parse(localStorage.getItem('savedJobs') || '[]');
 
     workspaceContent = `
+            ${!userPreferences ? `
+                <div class="kn-card" style="background: rgba(139, 0, 0, 0.05); border-color: var(--color-accent); margin-bottom: var(--space-md);">
+                    <div style="display: flex; align-items: center; gap: var(--space-md);">
+                        <div style="font-size: 1.5rem;">🎯</div>
+                        <div style="flex: 1;">
+                            <h4 style="margin: 0; font-family: var(--font-sans); font-size: 16px;">Set your preferences to activate intelligent matching.</h4>
+                            <p style="margin: 0; font-size: 14px; opacity: 0.8;">We'll score jobs based on your role, skills, and mode preferences.</p>
+                        </div>
+                        <a href="#/settings" class="kn-button kn-button--primary kn-button--small">Set Preferences</a>
+                    </div>
+                </div>
+            ` : ''}
             ${createFilterBar()}
             <div class="kn-job-list">
                 ${processedJobs.length ? processedJobs.map(j => createJobCard(j, savedIds.includes(j.id))).join('') : `
-                    <div class="kn-empty-state">
-                        <p class="kn-empty-state__title">No matches found</p>
-                        <p>Try adjusting your filters to see more results.</p>
+                    <div class="kn-empty-state--premium">
+                        <span class="kn-empty-state__icon">🔍</span>
+                        <p class="kn-empty-state__title">No roles match your criteria</p>
+                        <p>Adjust your filters or lower your match threshold to see more results.</p>
+                        <div class="kn-empty-state__action">
+                            <button class="kn-button kn-button--secondary" onclick="resetFilters()">Reset All Filters</button>
+                        </div>
                     </div>
                 `}
             </div>
@@ -185,11 +318,84 @@ function renderPage(path) {
             </div>
         `;
   } else if (path === '/settings') {
+    const prefs = userPreferences || {
+      roleKeywords: '',
+      preferredLocations: [],
+      preferredMode: [],
+      experienceLevel: '',
+      skills: '',
+      minMatchScore: 40
+    };
+
+    const locations = [...new Set(JOB_DATA.map(j => j.location))].sort();
+    const modes = ['Remote', 'Hybrid', 'Onsite'];
+    const exps = ['Fresher', '0-1', '1-3', '3-5'];
+
     workspaceContent = `
             <div class="kn-card">
-                <h2 class="kn-card__title">Preferences</h2>
+                <h2 class="kn-card__title">Search Preferences</h2>
                 <div class="kn-card__content">
-                    <p>Logic for preference matching will be implemented in the next step.</p>
+                    <form id="preferencesForm" class="kn-mt-md">
+                        <div class="kn-filter-group kn-mb-md">
+                            <label>Role Keywords (e.g. Developer, React, Intern)</label>
+                            <input type="text" name="roleKeywords" class="kn-input" value="${prefs.roleKeywords}" placeholder="Comma separated...">
+                        </div>
+                        
+                        <div class="kn-filter-group kn-mb-md">
+                            <label>Preferred Locations</label>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; padding: 12px; border: 1px solid rgba(17,17,17,0.1); border-radius: var(--border-radius);">
+                                ${locations.map(loc => `
+                                    <label class="kn-checkbox">
+                                        <input type="checkbox" name="preferredLocations" value="${loc}" ${prefs.preferredLocations.includes(loc) ? 'checked' : ''}>
+                                        <span class="kn-checkbox__label" style="font-size: 14px;">${loc}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: var(--space-lg); flex-wrap: wrap;">
+                            <div class="kn-filter-group kn-mb-md" style="flex: 1; min-width: 200px;">
+                                <label>Preferred Mode</label>
+                                <div style="display: flex; gap: 16px; padding: 12px;">
+                                    ${modes.map(mode => `
+                                        <label class="kn-checkbox">
+                                            <input type="checkbox" name="preferredMode" value="${mode}" ${prefs.preferredMode.includes(mode) ? 'checked' : ''}>
+                                            <span class="kn-checkbox__label">${mode}</span>
+                                        </label>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div class="kn-filter-group kn-mb-md" style="flex: 1; min-width: 200px;">
+                                <label>Experience Level</label>
+                                <select name="experienceLevel" class="kn-input">
+                                    <option value="">Any Experience</option>
+                                    ${exps.map(e => `<option value="${e}" ${prefs.experienceLevel === e ? 'selected' : ''}>${e}</option>`).join('')}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="kn-filter-group kn-mb-md">
+                            <label>Specific Skills</label>
+                            <input type="text" name="skills" class="kn-input" value="${prefs.skills}" placeholder="e.g. Python, SQL, Figma (comma separated)">
+                        </div>
+
+                        <div class="kn-filter-group kn-mb-xl">
+                            <label style="display: flex; justify-content: space-between;">
+                                <span>Minimum Match Threshold</span>
+                                <span id="thresholdValue" style="color: var(--color-accent); font-weight: 600;">${prefs.minMatchScore}%</span>
+                            </label>
+                            <input type="range" name="minMatchScore" min="0" max="100" step="5" class="kn-input" value="${prefs.minMatchScore}" style="padding: 0; height: 32px;">
+                            <div style="display: flex; justify-content: space-between; font-size: 12px; opacity: 0.5; margin-top: 4px;">
+                                <span>Broad (0%)</span>
+                                <span>Strict (100%)</span>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: var(--space-md);">
+                            <button type="submit" class="kn-button kn-button--primary">Save Preferences</button>
+                            <button type="button" class="kn-button kn-button--secondary" onclick="resetPreferences()">Clear All</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         `;
@@ -258,31 +464,87 @@ function setupEventListeners() {
       currentFilters.keyword = e.target.value;
       renderDynamicContent();
     }
+    // Settings: Range slider value display
+    if (e.target.name === 'minMatchScore') {
+      const display = document.getElementById('thresholdValue');
+      if (display) display.textContent = `${e.target.value}%`;
+    }
   });
 
   document.addEventListener('change', e => {
-    if (e.target.classList.contains('filter-location')) {
-      currentFilters.location = e.target.value;
+    const target = e.target;
+    if (target.classList.contains('filter-location')) {
+      currentFilters.location = target.value;
       renderDynamicContent();
     }
-    if (e.target.classList.contains('filter-mode')) {
-      currentFilters.mode = e.target.value;
+    if (target.classList.contains('filter-mode')) {
+      currentFilters.mode = target.value;
       renderDynamicContent();
     }
-    if (e.target.classList.contains('filter-experience')) {
-      currentFilters.experience = e.target.value;
+    if (target.classList.contains('filter-experience')) {
+      currentFilters.experience = target.value;
       renderDynamicContent();
     }
-    if (e.target.classList.contains('filter-source')) {
-      currentFilters.source = e.target.value;
+    if (target.classList.contains('filter-source')) {
+      currentFilters.source = target.value;
       renderDynamicContent();
     }
-    if (e.target.classList.contains('filter-sort')) {
-      currentFilters.sort = e.target.value;
+    if (target.classList.contains('filter-sort')) {
+      currentFilters.sort = target.value;
+      renderDynamicContent();
+    }
+    if (target.classList.contains('filter-toggle-matches')) {
+      currentFilters.showOnlyMatches = target.checked;
       renderDynamicContent();
     }
   });
+
+  // Settings Form Submission
+  document.addEventListener('submit', e => {
+    if (e.target.id === 'preferencesForm') {
+      e.preventDefault();
+      savePreferences(e.target);
+    }
+  });
 }
+
+function savePreferences(form) {
+  const formData = new FormData(form);
+  const prefs = {
+    roleKeywords: formData.get('roleKeywords'),
+    preferredLocations: formData.getAll('preferredLocations'),
+    preferredMode: formData.getAll('preferredMode'),
+    experienceLevel: formData.get('experienceLevel'),
+    skills: formData.get('skills'),
+    minMatchScore: parseInt(formData.get('minMatchScore'))
+  };
+
+  localStorage.setItem('jobTrackerPreferences', JSON.stringify(prefs));
+  userPreferences = prefs;
+  alert('Preferences saved successfully!');
+  navigateTo('/dashboard');
+}
+
+window.resetPreferences = function () {
+  if (confirm('Are you sure you want to clear your preferences?')) {
+    localStorage.removeItem('jobTrackerPreferences');
+    userPreferences = null;
+    navigateTo('/settings');
+  }
+};
+
+window.resetFilters = function () {
+  currentFilters = {
+    keyword: '',
+    location: '',
+    mode: '',
+    experience: '',
+    source: '',
+    sort: 'latest',
+    showOnlyMatches: false
+  };
+  renderDynamicContent();
+};
 
 function renderDynamicContent() {
   const path = getCurrentRoute();
