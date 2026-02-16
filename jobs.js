@@ -11,7 +11,7 @@ const JOB_DATA = [
         postedDaysAgo: 1,
         salaryRange: "₹40k–₹60k/month Internship",
         applyUrl: "https://www.flipkart.com/careers",
-        description: "Join Flipkart's engineering team as an intern. You will work on scalable systems and contribute to the core e-commerce platform. Ideal for students with strong fundamental coding skills."
+        description: "Join Flipkart's engineering team as an SDE intern and gain hands-on experience with India's largest e-commerce platform. You will work alongside senior engineers on scalable distributed systems, solving complex challenges in supply chain and product delivery. This role is ideal for students with strong data structure fundamentals and a passion for building high-impact consumer products at scale."
     },
     {
         id: 2,
@@ -25,7 +25,7 @@ const JOB_DATA = [
         postedDaysAgo: 2,
         salaryRange: "3–4.5 LPA",
         applyUrl: "https://www.tcs.com/careers",
-        description: "Start your career with TCS. As a GET, you will undergo rigorous training and work on global projects across various domains including finance and retail."
+        description: "Kickstart your professional journey with TCS through our prestigious Graduate Engineer Trainee program. You will undergo extensive training in modern software engineering practices and work on large-scale global projects across BFSI, retail, and manufacturing domains. This is a foundational role designed to build your expertise in full-stack development and enterprise-grade system architecture while collaborating with global clients."
     },
     {
         id: 3,
@@ -39,7 +39,7 @@ const JOB_DATA = [
         postedDaysAgo: 0,
         salaryRange: "12–18 LPA",
         applyUrl: "https://razorpay.com/jobs",
-        description: "Razorpay is looking for a backend enthusiast. You'll help build the next generation of payment infrastructure in India. Experience with microservices is a plus."
+        description: "Razorpay is looking for a backend enthusiast to join our core payments team. You will help build the next generation of financial infrastructure in India, focusing on high-availability microservices and secure transaction processing. Experience with distributed systems and a deep understanding of asynchronous programming in Node.js will be key to succeeding in this fast-paced environment."
     },
     {
         id: 4,
@@ -53,7 +53,7 @@ const JOB_DATA = [
         postedDaysAgo: 3,
         salaryRange: "₹25k–₹35k/month Internship",
         applyUrl: "https://www.swiggy.com/careers",
-        description: "Help Swiggy improve the food delivery experience. You'll work on consumer-facing web apps using modern frontend technologies."
+        description: "Help Swiggy redefine the food delivery experience by building intuitive and responsive web interfaces. As a Frontend Intern, you'll work on consumer-facing web apps using modern technologies like React and Tailwind CSS. You will collaborate closely with UI/UX designers to implement pixel-perfect designs and optimize web performance for millions of daily active users."
     },
     {
         id: 5,
@@ -67,7 +67,7 @@ const JOB_DATA = [
         postedDaysAgo: 1,
         salaryRange: "6–10 LPA",
         applyUrl: "https://www.zoho.com/careers",
-        description: "Join Zoho's product engineering team. You will be responsible for building robust backend services for our ecosystem of business applications."
+        description: "Join Zoho's product engineering team in Chennai to build robust and scalable backend services. You will be responsible for developing core features for our ecosystem of business applications used by millions globally. We value clean code, strong logical thinking, and a 'builders' mindset. You'll have the opportunity to work on everything from database optimization to building complex RESTful APIs."
     },
     {
         id: 6,
@@ -81,7 +81,7 @@ const JOB_DATA = [
         postedDaysAgo: 4,
         salaryRange: "₹20k–₹30k/month Internship",
         applyUrl: "https://juspay.in/careers",
-        description: "Ensure the reliability of India's payment rails. You will perform automated and manual testing for high-traffic payment gateways."
+        description: "Ensure the absolute reliability of India's payment rails as a QA Intern at Juspay. You will perform automated and manual testing for high-traffic payment gateways where precision and security are paramount. This role offers deep exposure to automation frameworks like Selenium and the chance to understand the intricate workings of modern payment processing systems at massive scale."
     },
     {
         id: 7,
@@ -95,7 +95,7 @@ const JOB_DATA = [
         postedDaysAgo: 2,
         salaryRange: "10–18 LPA",
         applyUrl: "https://www.freshworks.com/careers",
-        description: "Work on the award-winning Freshdesk platform. We need frontend experts who care about UX and writing clean, maintainable TypeScript code."
+        description: "Work on the award-winning Freshdesk platform and help us build the next generation of customer support tools. We are looking for frontend experts who are passionate about user experience and writing clean, maintainable TypeScript code. You will lead UI feature development, manage complex application state with Redux, and ensure our components are accessible and performant across all devices."
     },
     {
         id: 8,
@@ -109,7 +109,7 @@ const JOB_DATA = [
         postedDaysAgo: 5,
         salaryRange: "4–6 LPA",
         applyUrl: "https://www.infosys.com/careers",
-        description: "Infosys is hiring for its core digital transformation projects. You'll be working on enterprise Java applications for global clients."
+        description: "Infosys is hiring Java Developers for its core digital transformation projects at our flagship Mysuru campus. You'll be working on enterprise-grade applications for global clients, utilizing the latest Spring Boot technologies and microservices patterns. This role offers a unique blend of technical challenge and learning opportunities within a world-class training and development ecosystem."
     },
     {
         id: 9,
@@ -123,7 +123,7 @@ const JOB_DATA = [
         postedDaysAgo: 0,
         salaryRange: "₹30k–₹50k/month Internship",
         applyUrl: "https://www.cred.club/careers",
-        description: "Analyze financial data at CRED. You'll help uncover insights that drive product decisions and marketing strategies for high-trust members."
+        description: "Analyze financial data and user behavior at CRED to drive strategic product decisions. As a Data Analyst Intern, you'll help uncover insights that inform marketing strategies and product roadmaps for India's high-trust member community. You'll gain experience with large datasets, automated reporting using Tableau, and performing complex SQL queries in a data-rich environment."
     },
     {
         id: 10,
@@ -137,7 +137,7 @@ const JOB_DATA = [
         postedDaysAgo: 6,
         salaryRange: "8–12 LPA",
         applyUrl: "https://www.capgemini.com/careers",
-        description: "Join our cloud transformation unit. You'll build and port enterprise applications to Azure for our European clients."
+        description: "Join Capgemini's Cloud Transformation unit as a Software Engineer specialized in the .NET ecosystem. You will be responsible for building and migrating enterprise applications to Azure for our global clients, primarily in Europe. We are looking for developers who understand the nuances of C#, cloud-native architecture, and have a proven track record of delivering reliable and scalable software solutions."
     },
     {
         id: 11,
@@ -151,7 +151,7 @@ const JOB_DATA = [
         postedDaysAgo: 2,
         salaryRange: "15–25 LPA",
         applyUrl: "https://www.phonepe.com/careers",
-        description: "PhonePe is at the forefront of UPI payments. We are looking for engineers who can write high-performance Go code for scale."
+        description: "PhonePe is at the forefront of the digital payments revolution in India. We are looking for talented SDE 1s who can write high-performance Go code and help us scale our distributed transaction systems. You will work on low-latency services that power millions of UPI transactions daily, ensuring absolute reliability and security for our growing user base across the country."
     },
     {
         id: 12,
@@ -165,7 +165,7 @@ const JOB_DATA = [
         postedDaysAgo: 8,
         salaryRange: "₹15k–₹25k/month Internship",
         applyUrl: "https://careers.jio.com",
-        description: "Work on Bharat's digital revolution. Jio is hiring interns for its platform services team to help build everyday apps for millions."
+        description: "Be a part of Bharat's massive digital revolution at Jio. As a Full Stack Intern, you will join our platform services team in Mumbai to build and maintain everyday apps used by millions of Indians. You'll gain hands-on experience with the MEAN stack, working on both customer-facing interfaces and high-performance backend APIs that support various Jio ecosystem products."
     },
     {
         id: 13,
@@ -179,7 +179,7 @@ const JOB_DATA = [
         postedDaysAgo: 1,
         salaryRange: "14–22 LPA",
         applyUrl: "https://www.zomato.com/careers",
-        description: "Zomato's logistics engine needs you. Scale our delivery services and handle millions of orders a day with low latency."
+        description: "Zomato's logistics engine is one of the most complex in the country, and we need your help to scale it. As a Backend Developer, you'll work on systems that handle millions of orders a day with millisecond latency. You will use Python, Golang, and Kafka to build event-driven architectures that optimize delivery routes and ensure a seamless experience for our customers and delivery partners alike."
     },
     {
         id: 14,
@@ -193,7 +193,7 @@ const JOB_DATA = [
         postedDaysAgo: 3,
         salaryRange: "10–18 LPA",
         applyUrl: "https://www.paytm.com/careers",
-        description: "Build the future of mobile commerce. Work on the core Paytm app and ensure a smooth experience for millions of users."
+        description: "Build the future of mobile commerce at Paytm by working on our flagship Android application. We are looking for developers who are experts in Kotlin and modern Android architecture patterns like MVVM. You will collaborate with product and design teams to implement complex features, optimize app performance, and ensure a smooth, secure shopping and payment experience for our vast user base."
     },
     {
         id: 15,
@@ -207,7 +207,7 @@ const JOB_DATA = [
         postedDaysAgo: 10,
         salaryRange: "₹18k–₹30k/month Internship",
         applyUrl: "https://www.hcltech.com/careers",
-        description: "Learn cloud infrastructure orchestration at scale. Assist in managing CI/CD pipelines and cloud deployments."
+        description: "Learn how to manage cloud infrastructure at scale with the HCLTech DevOps team. As an intern, you will assist in managing CI/CD pipelines, containerizing applications with Docker, and orchestrating cloud deployments on AWS. This is a great opportunity to gain deep technical knowledge in Linux administration and automated infrastructure management for global enterprise clients."
     },
     {
         id: 16,
@@ -221,7 +221,7 @@ const JOB_DATA = [
         postedDaysAgo: 4,
         salaryRange: "9–15 LPA",
         applyUrl: "https://byjus.com/careers",
-        description: "Create engaging learning experiences for students around the world. We need frontend devs who love building pixel-perfect UIs."
+        description: "Create engaging and interactive learning experiences for students as a Frontend Developer at Byju's. You will be responsible for building pixel-perfect UIs using React and Next.js, focusing on accessibility and educational effectiveness. You will work closely with content creators and designers to transform complex concepts into simple, beautiful digital experiences that make learning fun."
     },
     {
         id: 17,
@@ -235,7 +235,7 @@ const JOB_DATA = [
         postedDaysAgo: 7,
         salaryRange: "6–9 LPA",
         applyUrl: "https://www.wipro.com/careers",
-        description: "Implement Salesforce solutions for enterprise clients. You will be part of our global CRM excellence team."
+        description: "Join Wipro's global CRM excellence team in Kochi and help us implement cutting-edge Salesforce solutions for our enterprise clients. As an Associate Consultant, you will write Apex code, configure complex workflows, and help businesses optimize their customer relationship management processes. This role offers great exposure to global business requirements and deep technical training in the Salesforce ecosystem."
     },
     {
         id: 18,
@@ -249,7 +249,7 @@ const JOB_DATA = [
         postedDaysAgo: 0,
         salaryRange: "₹60k–₹80k/month Internship",
         applyUrl: "https://www.amazon.jobs",
-        description: "Join the AWS team in India. Work on cloud infrastructure components and learn from world-class engineers."
+        description: "Join the AWS team in India through our Apprentice Engineer program. You will work on core cloud infrastructure components, gaining hands-on experience with Java and Linux in a world-class engineering environment. This highly competitive program is designed to mentor top talent and provide deep technical insights into the architecture that powers the modern internet."
     },
     {
         id: 19,
@@ -263,7 +263,7 @@ const JOB_DATA = [
         postedDaysAgo: 2,
         salaryRange: "12–20 LPA",
         applyUrl: "https://olaelectric.com/careers",
-        description: "Build the software that powers India's electric vehicles. We're looking for low-level systems engineers to join our EV revolution."
+        description: "Build the software that powers India's electric vehicle revolution at Ola Electric. We are looking for SDE-1s who are passionate about systems engineering and low-level C++ development. You will work on embedded systems and RTOS for our electric scooters, ensuring high-performance control systems and a seamless user interface for the next generation of urban mobility."
     },
     {
         id: 20,
@@ -277,7 +277,7 @@ const JOB_DATA = [
         postedDaysAgo: 9,
         salaryRange: "7–11 LPA",
         applyUrl: "https://www.cognizant.com/careers",
-        description: "Bridge the gap between business and tech. Work on requirement gathering and documentation for large-scale IT projects."
+        description: "Bridge the gap between business requirements and technical implementation as a Business Analyst at Cognizant. You will work on large-scale IT projects, gathering requirements, creating detailed documentation, and managing project backlogs using Agile methodologies. This role is perfect for professionals with strong SQL skills and a knack for transforming complex business needs into actionable tech goals."
     },
     {
         id: 21,

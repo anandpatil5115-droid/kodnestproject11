@@ -106,6 +106,13 @@ function createFilterBar() {
                 </select>
             </div>
             <div class="kn-filter-group">
+                <label>Source</label>
+                <select class="kn-input filter-source">
+                    <option value="">All Sources</option>
+                    ${sources.map(s => `<option value="${s}" ${currentFilters.source === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+            </div>
+            <div class="kn-filter-group">
                 <label>Sort</label>
                 <select class="kn-input filter-sort">
                     <option value="latest" ${currentFilters.sort === 'latest' ? 'selected' : ''}>Latest</option>
@@ -166,11 +173,12 @@ function renderPage(path) {
     workspaceContent = `
             <div class="kn-job-list">
                 ${savedJobs.length ? savedJobs.map(j => createJobCard(j, true)).join('') : `
-                    <div class="kn-empty-state">
-                        <p class="kn-empty-state__title">No saved jobs</p>
-                        <p>Shortlist jobs on the dashboard to see them here.</p>
+                    <div class="kn-empty-state--premium">
+                        <span class="kn-empty-state__icon">🔖</span>
+                        <p class="kn-empty-state__title">Your Shortlist is Empty</p>
+                        <p>Save jobs from the dashboard to keep track of your applications and never miss an opportunity.</p>
                         <div class="kn-empty-state__action">
-                            <a href="#/dashboard" class="kn-button kn-button--primary">Browse Jobs</a>
+                            <a href="#/dashboard" class="kn-button kn-button--primary">Discover Jobs</a>
                         </div>
                     </div>
                 `}
@@ -235,7 +243,7 @@ function setupEventListeners() {
     if (target.classList.contains('action-save')) {
       const id = parseInt(target.closest('.kn-job-card').dataset.id);
       toggleSave(id);
-      navigateTo(getCurrentRoute()); // Re-render current page
+      renderDynamicContent(); // Re-render current page
     }
 
     // Close Modal
@@ -263,6 +271,10 @@ function setupEventListeners() {
     }
     if (e.target.classList.contains('filter-experience')) {
       currentFilters.experience = e.target.value;
+      renderDynamicContent();
+    }
+    if (e.target.classList.contains('filter-source')) {
+      currentFilters.source = e.target.value;
       renderDynamicContent();
     }
     if (e.target.classList.contains('filter-sort')) {
