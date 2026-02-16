@@ -996,3 +996,118 @@ p {
         align-items: stretch;
     }
 }
+/* ============================================
+   DAILY DIGEST (EMAIL STYLE)
+   ============================================ */
+
+.kn-digest-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-md);
+}
+
+.kn-digest-card {
+    background: #ffffff;
+    max-width: 600px;
+    width: 100%;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(17, 17, 17, 0.05);
+    overflow: hidden;
+}
+
+.kn-digest-card__header {
+    background: var(--color-background);
+    padding: var(--space-lg);
+    border-bottom: 2px solid var(--color-accent);
+    text-align: center;
+}
+
+.kn-digest-card__title {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    margin-bottom: 4px;
+    color: var(--color-text-primary);
+}
+
+.kn-digest-card__date {
+    font-size: 14px;
+    opacity: 0.6;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.kn-digest-items {
+    padding: var(--space-md);
+}
+
+.kn-digest-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-md) 0;
+    border-bottom: 1px solid rgba(17, 17, 17, 0.05);
+}
+
+.kn-digest-item:last-child {
+    border-bottom: none;
+}
+
+.kn-digest-item__title {
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 2px;
+}
+
+.kn-digest-item__company {
+    color: var(--color-accent);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.kn-digest-item__meta {
+    font-size: 13px;
+    opacity: 0.6;
+    margin-top: 4px;
+}
+
+.kn-digest-card__footer {
+    padding: var(--space-lg);
+    background: rgba(17, 17, 17, 0.02);
+    text-align: center;
+    font-size: 14px;
+    opacity: 0.7;
+    border-top: 1px solid rgba(17, 17, 17, 0.05);
+}
+
+.kn-digest-actions {
+    display: flex;
+    gap: var(--space-md);
+    justify-content: center;
+    width: 100%;
+    max-width: 600px;
+}
+
+.kn-digest-sim-box {
+    text-align: center;
+    padding: var(--space-xl);
+}
+
+.kn-digest-sim-box__header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+}
+@media (max-width: 600px) {
+    .kn-digest-actions {
+        flex-direction: column;
+    }
+    .kn-digest-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-sm);
+    }
+}
