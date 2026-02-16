@@ -4,86 +4,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Job Notification Tracker - KodNest</title>
+    <title>KodNest Premium Build System</title>
 
-    <!-- Google Fonts -->
+    <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
         rel="stylesheet">
 
-    <!-- Design System CSS -->
+    <!-- Design System -->
     <link rel="stylesheet" href="kodnest-design-system.css">
 </head>
 
 <body>
 
-    <!-- TOP NAVIGATION BAR -->
-    <nav class="kn-app-nav">
-        <div class="kn-app-nav__container">
-            <div class="kn-app-nav__brand">
-                <h1 class="kn-app-nav__title">Job Tracker</h1>
-            </div>
-
-            <!-- Desktop Navigation -->
-            <div class="kn-app-nav__links" id="navLinks">
-                <a href="#/dashboard" class="kn-app-nav__link" data-route="/dashboard">Dashboard</a>
-                <a href="#/saved" class="kn-app-nav__link" data-route="/saved">Saved</a>
-                <a href="#/digest" class="kn-app-nav__link" data-route="/digest">Digest</a>
-                <a href="#/settings" class="kn-app-nav__link" data-route="/settings">Settings</a>
-                <a href="#/jt/07-test" class="kn-app-nav__link" data-route="/jt/07-test">Test</a>
-                <a href="#/jt/proof" class="kn-app-nav__link" data-route="/jt/proof">Proof</a>
-            </div>
-
-            <!-- Mobile Hamburger -->
-            <button class="kn-app-nav__hamburger" id="hamburger" aria-label="Toggle menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-        </div>
+    <!-- TOP BAR -->
+    <nav class="kn-top-bar">
+        <div class="kn-top-bar__brand">KodNest Premium</div>
+        <div class="kn-top-bar__progress">Step 1 / 8</div>
+        <div class="kn-status-badge kn-status-badge--in-progress">In Progress</div>
     </nav>
 
-    <!-- Dynamic content injected here -->
-    <div id="appContent">
-        <!-- Dynamic content injected here -->
+    <!-- CONTEXT HEADER -->
+    <header class="kn-context-header">
+        <h1 class="kn-context-header__title">Initialize System</h1>
+        <p class="kn-context-header__subtitle">Establish the foundational architecture and design values of the
+            platform.</p>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <div class="kn-container">
+        <!-- PRIMARY WORKSPACE -->
+        <main class="kn-workspace">
+            <div class="kn-card">
+                <h2>Product Core</h2>
+                <p>This workspace is where the primary interaction occurs. Component structures are predictable,
+                    intentional, and calm.</p>
+                <div class="kn-mt-md">
+                    <input type="text" class="kn-input" placeholder="Configuration Name...">
+                </div>
+                <div class="kn-mt-md">
+                    <button class="kn-button kn-button--primary">Save Configuration</button>
+                    <button class="kn-button kn-button--secondary">Cancel</button>
+                </div>
+            </div>
+
+            <div class="kn-card">
+                <h2>System Philosophy</h2>
+                <p>Whitespace is an active participant in our design language. We prioritize clarity over flash,
+                    ensuring a confident experience for every user.</p>
+                <div style="display: flex; gap: 8px;" class="kn-mt-sm">
+                    <span class="kn-status-badge">Not Started</span>
+                    <span class="kn-status-badge kn-status-badge--in-progress">In Progress</span>
+                    <span class="kn-status-badge kn-status-badge--shipped">Shipped</span>
+                </div>
+            </div>
+
+            <div class="kn-card">
+                <div style="text-align: center; padding: var(--kn-space-lg) 0;">
+                    <h3 style="margin-bottom: var(--kn-space-xs);">No Configurations Found</h3>
+                    <p class="kn-text-small" style="margin: 0 auto var(--kn-space-md);">Initialize your first build
+                        configuration to begin the process.</p>
+                    <button class="kn-button kn-button--primary">Create Configuration</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- SECONDARY PANEL -->
+        <aside class="kn-panel">
+            <div class="kn-card">
+                <h3>Step Explanation</h3>
+                <p class="kn-text-small">Begin by defining your core system tokens. This ensures visual coherence across
+                    the entire build.</p>
+                <div class="kn-prompt-box kn-mt-sm">
+                    git init --system-root
+                </div>
+                <div class="kn-mt-md" style="display: flex; flex-direction: column; gap: 8px;">
+                    <button class="kn-button kn-button--secondary">Copy Prompt</button>
+                    <button class="kn-button kn-button--primary">Build in Lovable</button>
+                    <button class="kn-button kn-button--secondary">It Worked</button>
+                </div>
+            </div>
+        </aside>
     </div>
 
-    <!-- JOB DETAIL MODAL -->
-    <div id="jobModal" class="kn-modal">
-        <div class="kn-modal__content">
-            <button class="kn-modal__close" id="closeModal">&times;</button>
-            <div id="modalBody"></div>
-        </div>
-    </div>
-
-    <!-- PROOF FOOTER (Persistent Bottom Section) -->
+    <!-- PROOF FOOTER -->
     <footer class="kn-proof-footer">
-        <h3 class="kn-proof-footer__title">Proof of Completion</h3>
         <div class="kn-proof-checklist">
-            <label class="kn-checkbox">
-                <input type="checkbox" class="kn-checkbox__input" id="proof-ui">
-                <span class="kn-checkbox__label">UI Built</span>
+            <label class="kn-checkbox-group">
+                <input type="checkbox"> UI Built
             </label>
-            <label class="kn-checkbox">
-                <input type="checkbox" class="kn-checkbox__input" id="proof-logic">
-                <span class="kn-checkbox__label">Logic Working</span>
+            <label class="kn-checkbox-group">
+                <input type="checkbox"> Logic Working
             </label>
-            <label class="kn-checkbox">
-                <input type="checkbox" class="kn-checkbox__input" id="proof-test">
-                <span class="kn-checkbox__label">Test Passed</span>
+            <label class="kn-checkbox-group">
+                <input type="checkbox"> Test Passed
             </label>
-            <label class="kn-checkbox">
-                <input type="checkbox" class="kn-checkbox__input" id="proof-deployed">
-                <span class="kn-checkbox__label">Deployed</span>
+            <label class="kn-checkbox-group">
+                <input type="checkbox"> Deployed
             </label>
         </div>
     </footer>
-
-    <!-- Routing Script -->
-    <script src="jobs.js"></script>
-    <script src="app.js"></script>
 
 </body>
 
